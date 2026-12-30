@@ -43,10 +43,10 @@ const SCENES = {
     text: 'Дверь Главного Резолютора Возьмуха Максима Максимыча. Как заходим?',
     preload: ['4.MP4', '1.MP4', '2.MP4', '3.MP4'],
     choices: [
-      { label: '📱 Телефон (диктофон)', video: '4.MP4', next: 'after_phone', fade: true },
-      { label: '✊ Постучать',          video: '1.MP4', next: 'after_knock', fade: true },
-      { label: '🧤 Открыть рукой',      video: '2.MP4', next: 'after_open',  fade: true },
-      { label: '👟 Выбить с ноги!',     video: '3.MP4', next: 'after_kick',  fade: true }
+      { label: '📱 Телефон (диктофон)', video: '4.MP4', next: 'after_phone', fade: false },
+      { label: '✊ Постучать',          video: '1.MP4', next: 'after_knock', fade: false },
+      { label: '🧤 Открыть рукой',      video: '2.MP4', next: 'after_open',  fade: false },
+      { label: '👟 Выбить с ноги!',     video: '3.MP4', next: 'after_kick',  fade: false }
     ]
   },
 
@@ -57,7 +57,7 @@ const SCENES = {
     preload: ['book.MP4', 'eat.MP4', 'eat6.MP4'],
     choices: [
       { label: '🍽️ Перейти к угощениям (Еда)', action: () => startFoodMode(60) },
-      { label: '📄 Подать бумагу без еды',      video: 'book.MP4', next: 'end_reject', fade: true }
+      { label: '📄 Подать бумагу без еды',      video: 'book.MP4', next: 'end_reject', fade: false }
     ]
   },
 
@@ -67,8 +67,8 @@ const SCENES = {
     text: '«Чего барабаните?! Приём строго по регламенту! Что у вас?!»',
     preload: ['low.MP4', 'book.MP4'],
     choices: [
-      { label: '⚖️ Настаивать по закону',  video: 'low.MP4',  next: 'end_reject', fade: true },
-      { label: '📑 Оформить по бумагам',    video: 'book.MP4', next: 'end_reject', fade: true }
+      { label: '⚖️ Настаивать по закону',  video: 'low.MP4',  next: 'end_reject', fade: false },
+      { label: '📑 Оформить по бумагам',    video: 'book.MP4', next: 'end_reject', fade: false }
     ]
   },
 
@@ -78,8 +78,8 @@ const SCENES = {
     text: '«Хм, без стука... Сразу видно — человек серьёзный. Ну, если вы мне...»',
     preload: ['yes.MP4', 'book.MP4'],
     choices: [
-      { label: '🤝 Подыграть («Ну, если вы мне...»)', video: 'yes.MP4',  next: 'end_resolve', fade: true },
-      { label: '📑 Подать бумагу на общих основаниях', video: 'book.MP4', next: 'end_reject',  fade: true }
+      { label: '🤝 Подыграть («Ну, если вы мне...»)', video: 'yes.MP4',  next: 'end_resolve', fade: false },
+      { label: '📑 Подать бумагу на общих основаниях', video: 'book.MP4', next: 'end_reject',  fade: false }
     ]
   },
 
@@ -90,8 +90,8 @@ const SCENES = {
     preload: ['yes.MP4', 'fight.MP4', 'eat.MP4'],
     choices: [
       { label: '🍽️ Успокоить едой',       action: () => startFoodMode(55) },
-      { label: '🤝 «Ну, если вы мне...»', video: 'yes.MP4',   next: 'end_resolve', fade: true },
-      { label: '🥊 Драка! (Дать в морду)', video: 'fight.MP4', next: 'end_resolve', fade: true }
+      { label: '🤝 «Ну, если вы мне...»', video: 'yes.MP4',   next: 'end_resolve', fade: false },
+      { label: '🥊 Драка! (Дать в морду)', video: 'fight.MP4', next: 'end_resolve', fade: false }
     ]
   },
 
@@ -148,7 +148,7 @@ function preloadVideos(videoList) {
   });
 }
 
-function playTransitionVideo(videoSrc, onComplete) {
+function playTransitionVideo(videoSrc, onComplete, nextImg = null) {
   panelEl.classList.add('hidden');
   if (musicEnabled) bgMusic.volume = 0.04;
 
@@ -168,6 +168,11 @@ function playTransitionVideo(videoSrc, onComplete) {
 
   videoEl.oncanplay = () => {
     videoEl.classList.add('active');
+    if (nextImg) {
+      setTimeout(() => {
+        imgEl.src = DIR + nextImg;
+      }, 450);
+    }
     videoEl.play().catch(() => finishVideo());
     skipBtn.style.display = 'block';
   };
@@ -199,7 +204,12 @@ function goToScene(sceneKey, useCurtain = false) {
       btn.onclick = () => {
         if (choice.action) choice.action();
         else if (choice.video) {
-          playTransitionVideo(choice.video, () => goToScene(choice.next, choice.fade));
+          const nextSceneObj = SCENES[choice.next];
+          playTransitionVideo(
+            choice.video,
+            () => goToScene(choice.next, choice.fade),
+            nextSceneObj ? nextSceneObj.img : null
+          );
         }
       };
       gridEl.appendChild(btn);
@@ -272,13 +282,13 @@ function renderFoodTurn(customText) {
 
       playTransitionVideo(food.video, () => {
         foodMood = Math.max(0, Math.min(100, foodMood + food.delta));
-        if (foodMood <= 0) return goToScene('end_reject', true);
+        if (foodMood <= 0) return goToScene('end_reject', false);
         if (foodRound >= 4) {
-          return goToScene(foodMood >= 60 ? 'end_resolve' : 'end_reject', true);
+          return goToScene(foodMood >= 60 ? 'end_resolve' : 'end_reject', false);
         }
         foodRound++;
         renderFoodTurn(food.reply);
-      });
+      }, '5.JPG');
     };
 
     gridEl.appendChild(btn);
@@ -290,5 +300,5 @@ function renderFoodTurn(customText) {
 preloadVideos(['start.mp4']);
 startGameBtn.addEventListener('click', () => {
   introOverlay.classList.add('hidden');
-  playTransitionVideo('start.mp4', () => goToScene('door', false));
+  playTransitionVideo('start.mp4', () => goToScene('door', false), '6.JPG');
 });

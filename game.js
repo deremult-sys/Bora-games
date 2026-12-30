@@ -1,3 +1,5 @@
+const DIR = 'Chin/';
+
 const imgEl = document.getElementById('scene-img');
 const videoEl = document.getElementById('scene-video');
 const curtainEl = document.getElementById('fade-curtain');
@@ -23,7 +25,6 @@ let foodMood = 50;
 let usedFoodsInRun = new Set();
 let allTriedFoods = new Set(JSON.parse(localStorage.getItem('vozmukh_tried_foods') || '[]'));
 
-// 8 блюд (строго по вашим файлам)
 const FOODS = [
   { id: 'eat',  label: '🥄 Чёрная икра',       video: 'eat.MP4',  delta: +35, reply: '«О-о-о! Вот это разговор по существу! Ещё бы чего...»' },
   { id: 'eat2', label: '🍋 Кислый лимон',      video: 'eat2.MP4', delta: -30, reply: '«Тьфу! Вырви глаз! Вы мне ещё уксуса налейте!»' },
@@ -35,7 +36,6 @@ const FOODS = [
   { id: 'eat8', label: '🐟 Запечённый осётр',   video: 'eat8.MP4', delta: +40, reply: '«Царская рыба! Вот это я понимаю — подход!»' }
 ];
 
-// Дерево сцен: Фото -> Кнопки -> Видео -> Следующее фото
 const SCENES = {
   door: {
     img: '6.JPG',
@@ -117,12 +117,12 @@ const SCENES = {
     ]
   }
 };
+
 function updateCollectionBadge() {
   collectionBadgeEl.textContent = `Блюд: ${allTriedFoods.size} / 8`;
 }
 updateCollectionBadge();
 
-// Управление фоновой музыкой
 audioBtn.addEventListener('click', () => {
   musicEnabled = !musicEnabled;
   if (musicEnabled) {
@@ -135,7 +135,6 @@ audioBtn.addEventListener('click', () => {
   }
 });
 
-// Умная предзагрузка только следующих видео в ветке
 const preloadCache = new Map();
 function preloadVideos(videoList) {
   videoList.forEach(src => {
@@ -143,18 +142,17 @@ function preloadVideos(videoList) {
     const link = document.createElement('link');
     link.rel = 'preload';
     link.as = 'video';
-    link.href = src;
+    link.href = DIR + src;
     document.head.appendChild(link);
     preloadCache.set(src, true);
   });
 }
 
-// Плавное проигрывание видео с Crossfade
 function playTransitionVideo(videoSrc, onComplete) {
   panelEl.classList.add('hidden');
   if (musicEnabled) bgMusic.volume = 0.04;
 
-  videoEl.src = videoSrc;
+  videoEl.src = DIR + videoSrc;
   videoEl.currentTime = 0;
 
   const finishVideo = () => {
@@ -179,7 +177,6 @@ function playTransitionVideo(videoSrc, onComplete) {
   skipBtn.onclick = finishVideo;
 }
 
-// Переход на следующую сцену (Фото + Кнопки)
 function goToScene(sceneKey, useCurtain = false) {
   const scene = SCENES[sceneKey];
   if (!scene) return;
@@ -188,7 +185,7 @@ function goToScene(sceneKey, useCurtain = false) {
   stampEl.classList.remove('show', 'reject');
 
   const applyScene = () => {
-    imgEl.src = scene.img;
+    imgEl.src = DIR + scene.img;
     speakerEl.textContent = scene.speaker;
     textEl.textContent = scene.text;
 
@@ -230,7 +227,6 @@ function goToScene(sceneKey, useCurtain = false) {
   }
 }
 
-// Режим «ЕДА» (4 подачи подряд на фоне 5.JPG)
 function startFoodMode(initialMood = 50) {
   foodRound = 1;
   foodMood = initialMood;
@@ -240,7 +236,7 @@ function startFoodMode(initialMood = 50) {
   curtainEl.classList.add('dark');
 
   setTimeout(() => {
-    imgEl.src = '5.JPG';
+    imgEl.src = DIR + '5.JPG';
     foodHudEl.style.display = 'flex';
     preloadVideos(FOODS.map(f => f.video));
     renderFoodTurn('«Ну, чем потчевать будете? У вас 4 подачи, чтобы меня умаслить!»');
@@ -291,7 +287,6 @@ function renderFoodTurn(customText) {
   panelEl.classList.remove('hidden');
 }
 
-// Старт игры с космического видео start.mp4 -> дверь 6.JPG
 preloadVideos(['start.mp4']);
 startGameBtn.addEventListener('click', () => {
   introOverlay.classList.add('hidden');

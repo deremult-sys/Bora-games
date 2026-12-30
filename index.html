@@ -1,1 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Возьмух Максим Максимыч — Главный Резолютор</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
 
+<div id="game-container">
+  <!-- Слои сцены (Фото и Видео для плавного Crossfade) -->
+  <img id="scene-img" class="media-layer" src="6.JPG" alt="Сцена" />
+  <video id="scene-video" class="media-layer" playsinline preload="auto"></video>
+  <div class="vignette"></div>
+  <div id="fade-curtain"></div>
+
+  <!-- Начальная заставка перед запуском start.mp4 -->
+  <div id="intro-overlay">
+    <div class="intro-card">
+      <div class="intro-sub">Интерактивная сатира</div>
+      <h1 class="intro-title">Планета Бюрократия</h1>
+      <p class="intro-desc">Где-то в далёком космосе стоит один-единственный кабинет Главного Резолютора...</p>
+      <button id="start-game-btn" class="choice-btn main-start-btn">🚀 Начать приём</button>
+    </div>
+  </div>
+
+  <!-- Финальный штамп поверх кадра -->
+  <div id="stamp-overlay">РЕШИЛ [ V ]</div>
+
+  <!-- Верхняя панель статуса -->
+  <div id="top-bar">
+    <div id="food-hud">
+      <div class="hud-labels">
+        <span id="round-label">Подача 1 / 4</span>
+        <span id="mood-label">Настрой: 50%</span>
+      </div>
+      <div class="progress-track">
+        <div id="progress-fill"></div>
+      </div>
+    </div>
+    <div class="badge" id="collection-badge">Блюд: 0 / 8</div>
+    <button id="audio-btn" title="Фоновая музыка">🔇</button>
+  </div>
+
+  <!-- Кнопка пропуска видео -->
+  <button id="skip-video-btn">Пропустить ▸</button>
+
+  <!-- Нижняя панель диалога и кнопок -->
+  <div id="bottom-panel" class="hidden">
+    <div id="dialogue-box">
+      <div id="speaker-name">Приёмная</div>
+      <div id="dialogue-text"></div>
+    </div>
+    <div id="choices-grid"></div>
+  </div>
+</div>
+
+<!-- Опциональная фоновая музыка -->
+<audio id="bg-music" src="bg.mp3" loop preload="none"></audio>
+
+<script src="game.js"></script>
+</body>
+</html>

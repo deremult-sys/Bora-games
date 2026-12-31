@@ -26,7 +26,6 @@ body {
   align-items: center;
 }
 
-/* Вертикальный киноэкран 9:16 */
 #game-container {
   position: relative;
   width: 100%;
@@ -38,7 +37,6 @@ body {
   box-shadow: 0 0 50px rgba(0, 0, 0, 0.95);
 }
 
-/* Слои фото и видео с мягким Crossfade */
 .media-layer {
   position: absolute;
   inset: 0;
@@ -48,9 +46,15 @@ body {
   transition: opacity 0.45s ease-in-out;
 }
 
+@keyframes cameraBreathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.035); }
+}
+
 #scene-img {
   z-index: 1;
   opacity: 1;
+  animation: cameraBreathe 14s ease-in-out infinite;
 }
 
 #scene-video {
@@ -63,7 +67,6 @@ body {
   opacity: 1;
 }
 
-/* Киношная затемняющая шторка при смене сцен */
 #fade-curtain {
   position: absolute;
   inset: 0;
@@ -86,7 +89,6 @@ body {
   background: radial-gradient(circle, transparent 58%, rgba(0, 0, 0, 0.65) 100%);
 }
 
-/* Стартовый экран перед запуском start.mp4 */
 #intro-overlay {
   position: absolute;
   inset: 0;
@@ -140,7 +142,6 @@ body {
   padding: 14px !important;
 }
 
-/* Верхний статус-бар */
 #top-bar {
   position: absolute;
   top: 0;
@@ -164,6 +165,7 @@ body {
   font-size: 12px;
   font-weight: 600;
   backdrop-filter: blur(6px);
+  margin-left: auto;
 }
 
 #audio-btn {
@@ -171,22 +173,20 @@ body {
   background: rgba(20, 15, 11, 0.85);
   border: 1px solid rgba(212, 175, 55, 0.45);
   color: var(--gold-light);
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 15px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  backdrop-filter: blur(6px);
 }
 
-/* Шкала настроения в режиме ЕДА */
 #food-hud {
   display: none;
   flex-direction: column;
   gap: 5px;
   flex: 1;
-  max-width: 210px;
+  max-width: 185px;
 }
 
 .hud-labels {
@@ -213,7 +213,6 @@ body {
   transition: width 0.4s ease;
 }
 
-/* Нижняя плашка (строго нижние 30%) */
 #bottom-panel {
   position: absolute;
   bottom: 0;
@@ -255,7 +254,6 @@ body {
   color: #f7f1e8;
 }
 
-/* Кнопки выбора */
 #choices-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -299,7 +297,6 @@ body {
   border-color: rgba(46, 204, 113, 0.5);
 }
 
-/* Финальный штамп */
 #stamp-overlay {
   position: absolute;
   top: 22%;

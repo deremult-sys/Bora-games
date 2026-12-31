@@ -14,17 +14,30 @@
   <div class="vignette"></div>
   <div id="fade-curtain"></div>
 
+  <!-- Слой светящихся точек (хотспотов) поверх всего кадра -->
+  <div id="hotspots-layer"></div>
+
+  <!-- Космический финальный титр после fin.mp4 -->
+  <div id="space-ending">
+    <div class="space-sub">Приём окончен</div>
+    <h2 id="space-title">БОЛЬШЕ СЮДА НЕ ПРИЛЕТАЙТЕ</h2>
+    <button id="replay-btn" class="hotspot-pill">Прилететь снова</button>
+  </div>
+
+  <!-- Начальная заставка перед start.mp4 -->
   <div id="intro-overlay">
     <div class="intro-card">
       <div class="intro-sub">Интерактивная сатира</div>
       <h1 class="intro-title">Планета Бюрократия</h1>
       <p class="intro-desc">Где-то в далёком космосе стоит один-единственный кабинет Главного Резолютора...</p>
-      <button id="start-game-btn" class="choice-btn main-start-btn">Начать приём ▸</button>
+      <button id="start-game-btn" class="start-btn">Начать приём ▸</button>
     </div>
   </div>
 
+  <!-- Штамп (опущен на уровень стола, чтобы не закрывать лицо) -->
   <div id="stamp-overlay">РЕШИЛ [ V ]</div>
 
+  <!-- Верхняя панель статуса -->
   <div id="top-bar">
     <div id="food-hud">
       <div class="hud-labels">
@@ -40,14 +53,6 @@
   </div>
 
   <button id="skip-video-btn">Пропустить ▸</button>
-
-  <div id="bottom-panel" class="hidden">
-    <div id="dialogue-box">
-      <div id="speaker-name">Приёмная</div>
-      <div id="dialogue-text"></div>
-    </div>
-    <div id="choices-grid"></div>
-  </div>
 </div>
 
 <audio id="bg-music" src="Chin/chin.m4a" loop preload="auto"></audio>

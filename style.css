@@ -48,7 +48,7 @@ body {
 
 @keyframes cameraBreathe {
   0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.035); }
+  50% { transform: scale(1.03); }
 }
 
 #scene-img {
@@ -86,9 +86,145 @@ body {
   inset: 0;
   z-index: 3;
   pointer-events: none;
-  background: radial-gradient(circle, transparent 58%, rgba(0, 0, 0, 0.65) 100%);
+  background: radial-gradient(circle, transparent 62%, rgba(0, 0, 0, 0.6) 100%);
 }
 
+/* Слой светящихся точек поверх кадра */
+#hotspots-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+#hotspots-layer.hidden {
+  opacity: 0;
+}
+
+@keyframes pulseRing {
+  0% { transform: scale(0.8); opacity: 0.95; }
+  70% { transform: scale(2.1); opacity: 0; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+
+.hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  z-index: 11;
+}
+
+.hotspot.label-left {
+  flex-direction: row-reverse;
+}
+
+.hotspot-dot {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 25%, var(--gold) 85%);
+  box-shadow: 0 0 14px rgba(243, 229, 171, 0.95), 0 0 26px rgba(212, 175, 55, 0.85);
+  flex-shrink: 0;
+}
+
+.hotspot-dot::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--gold-light);
+  animation: pulseRing 1.9s infinite ease-out;
+}
+
+.hotspot-label {
+  background: rgba(14, 10, 7, 0.82);
+  border: 1px solid rgba(212, 175, 55, 0.65);
+  color: #fff9ed;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+  transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.hotspot:hover .hotspot-label,
+.hotspot:active .hotspot-label {
+  background: rgba(58, 42, 26, 0.95);
+  border-color: #fff;
+  transform: scale(1.05);
+}
+
+.hotspot.tried .hotspot-dot {
+  background: radial-gradient(circle, #fff 25%, var(--green) 85%);
+  box-shadow: 0 0 14px rgba(46, 204, 113, 0.9);
+}
+
+.hotspot.used-now {
+  opacity: 0.45;
+}
+
+/* Космический финальный титр после fin.mp4 */
+#space-ending {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 24px;
+  background: radial-gradient(circle, rgba(0,0,0,0.35), rgba(0,0,0,0.75));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+#space-ending.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.space-sub {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 2.5px;
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+
+#space-title {
+  font-size: 22px;
+  line-height: 1.35;
+  color: #fff8eb;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.95);
+  margin-bottom: 26px;
+  max-width: 300px;
+}
+
+.hotspot-pill {
+  background: rgba(20, 15, 11, 0.88);
+  border: 1px solid var(--gold);
+  color: var(--gold-light);
+  padding: 12px 24px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+}
+
+/* Стартовый экран перед запуском start.mp4 */
 #intro-overlay {
   position: absolute;
   inset: 0;
@@ -136,70 +272,67 @@ body {
   margin-bottom: 22px;
 }
 
-.main-start-btn {
+.start-btn {
   width: 100%;
-  font-size: 16px !important;
-  padding: 14px !important;
+  background: linear-gradient(180deg, rgba(68, 50, 34, 0.95), rgba(35, 25, 17, 0.98));
+  border: 1px solid var(--gold);
+  color: #fff8eb;
+  padding: 14px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
+/* Верхний статус-бар */
 #top-bar {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 10;
+  z-index: 12;
   padding: 12px 14px;
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.78), transparent);
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.72), transparent);
   gap: 8px;
 }
 
-.badge {
-  background: rgba(20, 15, 11, 0.85);
-  border: 1px solid rgba(212, 175, 55, 0.45);
-  color: var(--gold-light);
-  padding: 6px 10px;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 600;
-  backdrop-filter: blur(6px);
-  margin-left: auto;
-}
-
-#audio-btn {
-  cursor: pointer;
-  background: rgba(20, 15, 11, 0.85);
+.badge, #audio-btn {
+  background: rgba(20, 15, 11, 0.82);
   border: 1px solid rgba(212, 175, 55, 0.45);
   color: var(--gold-light);
   padding: 6px 10px;
   border-radius: 8px;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.4px;
   backdrop-filter: blur(6px);
+}
+
+#audio-btn {
+  cursor: pointer;
 }
 
 #food-hud {
   display: none;
   flex-direction: column;
-  gap: 5px;
-  flex: 1;
-  max-width: 185px;
+  gap: 4px;
+  margin-right: auto;
+  min-width: 135px;
 }
 
 .hud-labels {
   display: flex;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: 10px;
   color: var(--gold-light);
   font-weight: 600;
 }
 
 .progress-track {
   width: 100%;
-  height: 8px;
+  height: 7px;
   background: rgba(255, 255, 255, 0.15);
   border-radius: 6px;
   overflow: hidden;
@@ -213,106 +346,23 @@ body {
   transition: width 0.4s ease;
 }
 
-#bottom-panel {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 10;
-  padding: 16px 14px 20px;
-  background: linear-gradient(to top, rgba(10, 7, 5, 0.96) 65%, rgba(10, 7, 5, 0.82) 88%, transparent 100%);
-  backdrop-filter: blur(8px);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  transition: transform 0.35s ease, opacity 0.35s ease;
-}
-
-#bottom-panel.hidden {
-  opacity: 0;
-  transform: translateY(20px);
-  pointer-events: none;
-}
-
-#dialogue-box {
-  border-left: 3px solid var(--gold);
-  padding-left: 10px;
-}
-
-#speaker-name {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  color: var(--gold);
-  font-weight: 700;
-  margin-bottom: 3px;
-}
-
-#dialogue-text {
-  font-size: 14px;
-  line-height: 1.35;
-  color: #f7f1e8;
-}
-
-#choices-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-#choices-grid.single-col {
-  grid-template-columns: 1fr;
-}
-
-.choice-btn {
-  background: linear-gradient(180deg, rgba(54, 40, 28, 0.92), rgba(32, 23, 16, 0.96));
-  border: 1px solid rgba(212, 175, 55, 0.5);
-  color: #fff8eb;
-  padding: 11px 10px;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  text-align: center;
-  transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-  line-height: 1.25;
-}
-
-.choice-btn:active {
-  transform: scale(0.96);
-}
-
-.choice-btn:hover {
-  border-color: var(--gold-light);
-  background: linear-gradient(180deg, rgba(78, 58, 39, 0.95), rgba(45, 32, 22, 0.98));
-}
-
-.choice-btn.food-btn {
-  padding: 9px 8px;
-  font-size: 12px;
-}
-
-.choice-btn.tried {
-  border-color: rgba(46, 204, 113, 0.5);
-}
-
+/* Штамп на уровне груди/стола (не закрывает лицо) */
 #stamp-overlay {
   position: absolute;
-  top: 22%;
+  top: 56%;
   left: 50%;
-  transform: translate(-50%, -50%) rotate(-12deg) scale(1.6);
-  z-index: 8;
+  transform: translate(-50%, -50%) rotate(-10deg) scale(1.6);
+  z-index: 9;
   padding: 10px 22px;
   border: 5px solid var(--green);
   color: var(--green);
-  font-size: 28px;
+  font-size: 26px;
   font-weight: 900;
   letter-spacing: 3px;
   text-transform: uppercase;
   border-radius: 12px;
-  background: rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(3px);
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
   opacity: 0;
   pointer-events: none;
   transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
@@ -321,7 +371,7 @@ body {
 
 #stamp-overlay.show {
   opacity: 1;
-  transform: translate(-50%, -50%) rotate(-12deg) scale(1);
+  transform: translate(-50%, -50%) rotate(-10deg) scale(1);
 }
 
 #stamp-overlay.reject {
@@ -333,7 +383,7 @@ body {
   position: absolute;
   bottom: 20px;
   right: 16px;
-  z-index: 12;
+  z-index: 14;
   background: rgba(0, 0, 0, 0.65);
   border: 1px solid rgba(255, 255, 255, 0.35);
   color: #eee;

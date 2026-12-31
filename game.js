@@ -229,6 +229,8 @@ function goToScene(sceneKey, useCurtain = false) {
     videoEl.removeAttribute('src');
 
     imgEl.src = DIR + scene.img;
+        imgEl.style.opacity = '1';
+
     hotspotsEl.innerHTML = '';
 
     scene.hotspots.forEach(spot => {

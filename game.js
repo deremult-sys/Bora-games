@@ -19,21 +19,21 @@ const audioBtn = document.getElementById('audio-btn');
 const introOverlay = document.getElementById('intro-overlay');
 const startGameBtn = document.getElementById('start-game-btn');
 
-let musicEnabled = false;
+let musicEnabled = true;
 let foodRound = 1;
 let foodMood = 50;
 let usedFoodsInRun = new Set();
 let allTriedFoods = new Set(JSON.parse(localStorage.getItem('vozmukh_tried_foods') || '[]'));
 
 const FOODS = [
-  { id: 'eat',  label: '🥄 Чёрная икра',       video: 'eat.MP4',  delta: +35, reply: '«О-о-о! Вот это разговор по существу! Ещё бы чего...»' },
-  { id: 'eat2', label: '🍋 Кислый лимон',      video: 'eat2.MP4', delta: -30, reply: '«Тьфу! Вырви глаз! Вы мне ещё уксуса налейте!»' },
-  { id: 'eat3', label: '🍜 Сухой Доширак',     video: 'eat3.MP4', delta: -35, reply: '«Кхе-кхе! Вы что, издеваетесь?! Я вам не студент!»' },
-  { id: 'eat4', label: '🥣 Пустая пшёнка',     video: 'eat4.MP4', delta: -25, reply: '«Пшёнка на воде?! Унесите эту баланду немедленно!»' },
-  { id: 'eat5', label: '🥩 Столовская котлета', video: 'eat5.MP4', delta: -25, reply: '«Хлеба больше, чем мяса! Сами такое ешьте!»' },
-  { id: 'eat6', label: '🥒 Огурчик с картошкой', video: 'eat6.MP4', delta: +25, reply: '«Хм... А вот огурчик домашний, с хрустом! Уважаю!»' },
-  { id: 'eat7', label: '🥪 Красная икра',      video: 'eat7.MP4', delta: +30, reply: '«М-м-м, не пожалели масла! Дело двигается!»' },
-  { id: 'eat8', label: '🐟 Запечённый осётр',   video: 'eat8.MP4', delta: +40, reply: '«Царская рыба! Вот это я понимаю — подход!»' }
+  { id: 'eat',  label: 'Чёрная икра',         video: 'eat.MP4',  delta: +35, reply: '«О-о-о! Вот это разговор по существу! Ещё бы чего...»' },
+  { id: 'eat2', label: 'Кислый лимон',        video: 'eat2.MP4', delta: -30, reply: '«Тьфу! Вырви глаз! Вы мне ещё уксуса налейте!»' },
+  { id: 'eat3', label: 'Сухой Доширак',       video: 'eat3.MP4', delta: -35, reply: '«Кхе-кхе! Вы что, издеваетесь?! Я вам не студент!»' },
+  { id: 'eat4', label: 'Пустая пшёнка',       video: 'eat4.MP4', delta: -25, reply: '«Пшёнка на воде?! Унесите эту баланду немедленно!»' },
+  { id: 'eat5', label: 'Столовская котлета',  video: 'eat5.MP4', delta: -25, reply: '«Хлеба больше, чем мяса! Сами такое ешьте!»' },
+  { id: 'eat6', label: 'Огурчик с картошкой', video: 'eat6.MP4', delta: +25, reply: '«Хм... А вот огурчик домашний, с хрустом! Уважаю!»' },
+  { id: 'eat7', label: 'Красная икра',        video: 'eat7.MP4', delta: +30, reply: '«М-м-м, не пожалели масла! Дело двигается!»' },
+  { id: 'eat8', label: 'Запечённый осётр',    video: 'eat8.MP4', delta: +40, reply: '«Царская рыба! Вот это я понимаю — подход!»' }
 ];
 
 const SCENES = {
@@ -43,10 +43,10 @@ const SCENES = {
     text: 'Дверь Главного Резолютора Возьмуха Максима Максимыча. Как заходим?',
     preload: ['4.MP4', '1.MP4', '2.MP4', '3.MP4'],
     choices: [
-      { label: '📱 Телефон (диктофон)', video: '4.MP4', next: 'after_phone', fade: false },
-      { label: '✊ Постучать',          video: '1.MP4', next: 'after_knock', fade: false },
-      { label: '🧤 Открыть рукой',      video: '2.MP4', next: 'after_open',  fade: false },
-      { label: '👟 Выбить с ноги!',     video: '3.MP4', next: 'after_kick',  fade: false }
+      { label: 'Телефон (диктофон)', video: '4.MP4', next: 'after_phone', fade: false },
+      { label: 'Постучать в дверь',  video: '1.MP4', next: 'after_knock', fade: false },
+      { label: 'Открыть рукой',      video: '2.MP4', next: 'after_open',  fade: false },
+      { label: 'Выбить с ноги!',     video: '3.MP4', next: 'after_kick',  fade: false }
     ]
   },
 
@@ -56,8 +56,8 @@ const SCENES = {
     text: '«А, это вы звонили... Диктофон-то выключите. Ну, с чем пожаловали?»',
     preload: ['book.MP4', 'eat.MP4', 'eat6.MP4'],
     choices: [
-      { label: '🍽️ Перейти к угощениям (Еда)', action: () => startFoodMode(60) },
-      { label: '📄 Подать бумагу без еды',      video: 'book.MP4', next: 'end_reject', fade: false }
+      { label: 'Перейти к угощениям (Еда)', action: () => startFoodMode(60) },
+      { label: 'Подать бумагу без еды',     video: 'book.MP4', next: 'end_reject', fade: false }
     ]
   },
 
@@ -67,8 +67,8 @@ const SCENES = {
     text: '«Чего барабаните?! Приём строго по регламенту! Что у вас?!»',
     preload: ['low.MP4', 'book.MP4'],
     choices: [
-      { label: '⚖️ Настаивать по закону',  video: 'low.MP4',  next: 'end_reject', fade: false },
-      { label: '📑 Оформить по бумагам',    video: 'book.MP4', next: 'end_reject', fade: false }
+      { label: 'Настаивать по закону', video: 'low.MP4',  next: 'end_reject', fade: false },
+      { label: 'Оформить по бумагам',  video: 'book.MP4', next: 'end_reject', fade: false }
     ]
   },
 
@@ -78,8 +78,8 @@ const SCENES = {
     text: '«Хм, без стука... Сразу видно — человек серьёзный. Ну, если вы мне...»',
     preload: ['yes.MP4', 'book.MP4'],
     choices: [
-      { label: '🤝 Подыграть («Ну, если вы мне...»)', video: 'yes.MP4',  next: 'end_resolve', fade: false },
-      { label: '📑 Подать бумагу на общих основаниях', video: 'book.MP4', next: 'end_reject',  fade: false }
+      { label: 'Подыграть («Ну, если вы мне...»)', video: 'yes.MP4',  next: 'end_resolve', fade: false },
+      { label: 'Подать бумагу на общих основаниях', video: 'book.MP4', next: 'end_reject',  fade: false }
     ]
   },
 
@@ -89,9 +89,9 @@ const SCENES = {
     text: '«А-а-а! Дверь с петель! Охрана!.. То есть, тише-тише, я весь во внимании!»',
     preload: ['yes.MP4', 'fight.MP4', 'eat.MP4'],
     choices: [
-      { label: '🍽️ Успокоить едой',       action: () => startFoodMode(55) },
-      { label: '🤝 «Ну, если вы мне...»', video: 'yes.MP4',   next: 'end_resolve', fade: false },
-      { label: '🥊 Драка! (Дать в морду)', video: 'fight.MP4', next: 'end_resolve', fade: false }
+      { label: 'Успокоить едой',           action: () => startFoodMode(55) },
+      { label: '«Ну, если вы мне...»',     video: 'yes.MP4',   next: 'end_resolve', fade: false },
+      { label: 'Драка! (Дать в морду)',     video: 'fight.MP4', next: 'end_resolve', fade: false }
     ]
   },
 
@@ -102,7 +102,7 @@ const SCENES = {
     text: '«Вот теперь другое дело! Резолюция подписана, печать стоит. Заходите ещё!»',
     singleCol: true,
     choices: [
-      { label: '🔄 Сыграть ещё раз (к двери)', action: () => goToScene('door', true) }
+      { label: 'Сыграть ещё раз (к двери)', action: () => goToScene('door', true) }
     ]
   },
 
@@ -113,25 +113,26 @@ const SCENES = {
     text: '«Отказать! Соберите ещё сорок восемь справок и приходите в следующем году! Вон!»',
     singleCol: true,
     choices: [
-      { label: '🔄 Попробовать снова (к двери)', action: () => goToScene('door', true) }
+      { label: 'Попробовать снова (к двери)', action: () => goToScene('door', true) }
     ]
   }
 };
 
 function updateCollectionBadge() {
-  collectionBadgeEl.textContent = `Блюд: ${allTriedFoods.size} / 8`;
+  const star = allTriedFoods.size >= 8 ? ' ★' : '';
+  collectionBadgeEl.textContent = `Блюд: ${allTriedFoods.size} / 8${star}`;
 }
 updateCollectionBadge();
 
 audioBtn.addEventListener('click', () => {
   musicEnabled = !musicEnabled;
   if (musicEnabled) {
-    bgMusic.volume = 0.18;
+    bgMusic.volume = 0.22;
     bgMusic.play().catch(() => {});
-    audioBtn.textContent = '🔊';
+    audioBtn.textContent = 'ЗВУК: ВКЛ';
   } else {
     bgMusic.pause();
-    audioBtn.textContent = '🔇';
+    audioBtn.textContent = 'ЗВУК: ВЫКЛ';
   }
 });
 
@@ -150,7 +151,7 @@ function preloadVideos(videoList) {
 
 function playTransitionVideo(videoSrc, onComplete, nextImg = null) {
   panelEl.classList.add('hidden');
-  if (musicEnabled) bgMusic.volume = 0.04;
+  if (musicEnabled) bgMusic.volume = 0.03;
 
   videoEl.src = DIR + videoSrc;
   videoEl.currentTime = 0;
@@ -158,7 +159,7 @@ function playTransitionVideo(videoSrc, onComplete, nextImg = null) {
   const finishVideo = () => {
     skipBtn.style.display = 'none';
     videoEl.classList.remove('active');
-    if (musicEnabled) bgMusic.volume = 0.18;
+    if (musicEnabled) bgMusic.volume = 0.22;
     setTimeout(() => {
       videoEl.pause();
       videoEl.removeAttribute('src');
@@ -300,5 +301,9 @@ function renderFoodTurn(customText) {
 preloadVideos(['start.mp4']);
 startGameBtn.addEventListener('click', () => {
   introOverlay.classList.add('hidden');
+  if (musicEnabled) {
+    bgMusic.volume = 0.03;
+    bgMusic.play().catch(() => {});
+  }
   playTransitionVideo('start.mp4', () => goToScene('door', false), '6.JPG');
 });

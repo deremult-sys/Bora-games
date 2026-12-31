@@ -3,10 +3,10 @@ const DIR = 'Chin/';
 const imgEl = document.getElementById('scene-img');
 const videoEl = document.getElementById('scene-video');
 const curtainEl = document.getElementById('fade-curtain');
-const panelEl = document.getElementById('bottom-panel');
-const speakerEl = document.getElementById('speaker-name');
-const textEl = document.getElementById('dialogue-text');
-const gridEl = document.getElementById('choices-grid');
+const hotspotsEl = document.getElementById('hotspots-layer');
+const spaceEndingEl = document.getElementById('space-ending');
+const spaceTitleEl = document.getElementById('space-title');
+const replayBtn = document.getElementById('replay-btn');
 const stampEl = document.getElementById('stamp-overlay');
 const foodHudEl = document.getElementById('food-hud');
 const roundLabelEl = document.getElementById('round-label');
@@ -25,95 +25,98 @@ let foodMood = 50;
 let usedFoodsInRun = new Set();
 let allTriedFoods = new Set(JSON.parse(localStorage.getItem('vozmukh_tried_foods') || '[]'));
 
+// 8 блюд со светящимися точками на столе (5.JPG)
 const FOODS = [
-  { id: 'eat',  label: 'Чёрная икра',         video: 'eat.MP4',  delta: +35, reply: '«О-о-о! Вот это разговор по существу! Ещё бы чего...»' },
-  { id: 'eat2', label: 'Кислый лимон',        video: 'eat2.MP4', delta: -30, reply: '«Тьфу! Вырви глаз! Вы мне ещё уксуса налейте!»' },
-  { id: 'eat3', label: 'Сухой Доширак',       video: 'eat3.MP4', delta: -35, reply: '«Кхе-кхе! Вы что, издеваетесь?! Я вам не студент!»' },
-  { id: 'eat4', label: 'Пустая пшёнка',       video: 'eat4.MP4', delta: -25, reply: '«Пшёнка на воде?! Унесите эту баланду немедленно!»' },
-  { id: 'eat5', label: 'Столовская котлета',  video: 'eat5.MP4', delta: -25, reply: '«Хлеба больше, чем мяса! Сами такое ешьте!»' },
-  { id: 'eat6', label: 'Огурчик с картошкой', video: 'eat6.MP4', delta: +25, reply: '«Хм... А вот огурчик домашний, с хрустом! Уважаю!»' },
-  { id: 'eat7', label: 'Красная икра',        video: 'eat7.MP4', delta: +30, reply: '«М-м-м, не пожалели масла! Дело двигается!»' },
-  { id: 'eat8', label: 'Запечённый осётр',    video: 'eat8.MP4', delta: +40, reply: '«Царская рыба! Вот это я понимаю — подход!»' }
+  { id: 'eat',  label: 'Чёрная икра',         video: 'eat.MP4',  delta: +35, x: 24, y: 66 },
+  { id: 'eat7', label: 'Красная икра',        video: 'eat7.MP4', delta: +30, x: 76, y: 66, left: true },
+  { id: 'eat8', label: 'Запечённый осётр',    video: 'eat8.MP4', delta: +40, x: 22, y: 75 },
+  { id: 'eat6', label: 'Огурчик с картошкой', video: 'eat6.MP4', delta: +25, x: 78, y: 75, left: true },
+  { id: 'eat2', label: 'Кислый лимон',        video: 'eat2.MP4', delta: -30, x: 24, y: 84 },
+  { id: 'eat3', label: 'Сухой Доширак',       video: 'eat3.MP4', delta: -35, x: 76, y: 84, left: true },
+  { id: 'eat4', label: 'Пустая пшёнка',       video: 'eat4.MP4', delta: -25, x: 24, y: 92 },
+  { id: 'eat5', label: 'Столовская котлета',  video: 'eat5.MP4', delta: -25, x: 76, y: 92, left: true }
 ];
 
+// Дерево сцен со светящимися точками
 const SCENES = {
   door: {
     img: '6.JPG',
-    speaker: 'Приёмная',
-    text: 'Дверь Главного Резолютора Возьмуха Максима Максимыча. Как заходим?',
     preload: ['4.MP4', '1.MP4', '2.MP4', '3.MP4'],
-    choices: [
-      { label: 'Телефон (диктофон)', video: '4.MP4', next: 'after_phone', fade: false },
-      { label: 'Постучать в дверь',  video: '1.MP4', next: 'after_knock', fade: false },
-      { label: 'Открыть рукой',      video: '2.MP4', next: 'after_open',  fade: false },
-      { label: 'Выбить с ноги!',     video: '3.MP4', next: 'after_kick',  fade: false }
+    hotspots: [
+      { label: 'Постучать', x: 52, y: 38, video: '1.MP4', next: 'after_knock' },
+      { label: 'Открыть',   x: 24, y: 55, video: '2.MP4', next: 'after_open' },
+      { label: 'С ноги!',   x: 46, y: 74, video: '3.MP4', next: 'after_kick' },
+      { label: 'Позвонить', x: 78, y: 86, left: true, video: '4.MP4', next: 'after_phone' }
     ]
   },
 
+  // После 4.MP4 (Телефон) -> Фото 4.JPG (довольный)
   after_phone: {
-    img: '2.JPG',
-    speaker: 'Возьмух Максим Максимыч',
-    text: '«А, это вы звонили... Диктофон-то выключите. Ну, с чем пожаловали?»',
-    preload: ['book.MP4', 'eat.MP4', 'eat6.MP4'],
-    choices: [
-      { label: 'Перейти к угощениям (Еда)', action: () => startFoodMode(60) },
-      { label: 'Подать бумагу без еды',     video: 'book.MP4', next: 'end_reject', fade: false }
-    ]
-  },
-
-  after_knock: {
     img: '4.JPG',
-    speaker: 'Возьмух Максим Максимыч',
-    text: '«Чего барабаните?! Приём строго по регламенту! Что у вас?!»',
-    preload: ['low.MP4', 'book.MP4'],
-    choices: [
-      { label: 'Настаивать по закону', video: 'low.MP4',  next: 'end_reject', fade: false },
-      { label: 'Оформить по бумагам',  video: 'book.MP4', next: 'end_reject', fade: false }
+    preload: ['book.MP4', 'eat.MP4', 'eat6.MP4'],
+    hotspots: [
+      { label: 'Накрыть стол',  x: 34, y: 74, action: () => startFoodMode(60) },
+      { label: 'Подать бумагу', x: 74, y: 82, left: true, video: 'book.MP4', next: 'back_to_door' }
     ]
   },
 
+  // После 1.MP4 (Стук) -> Фото 2.JPG (злой)
+  after_knock: {
+    img: '2.JPG',
+    preload: ['low.MP4', 'book.MP4'],
+    hotspots: [
+      { label: 'По закону',  x: 36, y: 68, video: 'low.MP4',  next: 'back_to_door' },
+      { label: 'По бумагам', x: 76, y: 78, left: true, video: 'book.MP4', next: 'back_to_door' }
+    ]
+  },
+
+  // После 2.MP4 (Открыть) -> Фото 1.JPG (спокойный)
   after_open: {
     img: '1.JPG',
-    speaker: 'Возьмух Максим Максимыч',
-    text: '«Хм, без стука... Сразу видно — человек серьёзный. Ну, если вы мне...»',
     preload: ['yes.MP4', 'book.MP4'],
-    choices: [
-      { label: 'Подыграть («Ну, если вы мне...»)', video: 'yes.MP4',  next: 'end_resolve', fade: false },
-      { label: 'Подать бумагу на общих основаниях', video: 'book.MP4', next: 'end_reject',  fade: false }
+    hotspots: [
+      { label: '«Ну, если вы...»', x: 35, y: 66, video: 'yes.MP4',  next: 'end_resolve' },
+      { label: 'По бумагам',        x: 75, y: 80, left: true, video: 'book.MP4', next: 'back_to_door' }
     ]
   },
 
+  // После 3.MP4 (С ноги) -> Фото 3.JPG (испуганный)
   after_kick: {
     img: '3.JPG',
-    speaker: 'Возьмух Максим Максимыч',
-    text: '«А-а-а! Дверь с петель! Охрана!.. То есть, тише-тише, я весь во внимании!»',
     preload: ['yes.MP4', 'fight.MP4', 'eat.MP4'],
-    choices: [
-      { label: 'Успокоить едой',           action: () => startFoodMode(55) },
-      { label: '«Ну, если вы мне...»',     video: 'yes.MP4',   next: 'end_resolve', fade: false },
-      { label: 'Драка! (Дать в морду)',     video: 'fight.MP4', next: 'end_resolve', fade: false }
+    hotspots: [
+      { label: 'В морду!',          x: 50, y: 42, action: () => triggerFightEnding() },
+      { label: '«Ну, если вы...»', x: 32, y: 65, video: 'yes.MP4', next: 'end_resolve' },
+      { label: 'Успокоить едой',    x: 68, y: 80, left: true, action: () => startFoodMode(55) }
     ]
   },
 
-  end_resolve: {
+  // После «Законы» и «Бюрократия» -> возврат к двери
+  back_to_door: {
     img: '2.JPG',
-    stamp: { text: 'РЕШИЛ [ V ]', type: 'resolve' },
-    speaker: 'Возьмух Максим Максимыч',
-    text: '«Вот теперь другое дело! Резолюция подписана, печать стоит. Заходите ещё!»',
-    singleCol: true,
-    choices: [
-      { label: 'Сыграть ещё раз (к двери)', action: () => goToScene('door', true) }
+    preload: ['6.JPG'],
+    hotspots: [
+      { label: 'Вернуться к двери', x: 50, y: 78, action: () => goToScene('door', true) }
     ]
   },
 
-  end_reject: {
+  // Финал 1: РЕШИЛ [ V ] -> Фото 4.JPG (довольный) -> вылет fin.mp4
+  end_resolve: {
     img: '4.JPG',
+    stamp: { text: 'РЕШИЛ [ V ]', type: 'resolve' },
+    preload: ['fin.mp4'],
+    hotspots: [
+      { label: 'Выйти из кабинета', x: 50, y: 82, action: () => triggerSpaceEnding('РЕЗОЛЮЦИЯ ПОЛУЧЕНА. МОЖЕТЕ УЛЕТАТЬ.') }
+    ]
+  },
+
+  // Финал 2: ОТКАЗАЛ [ — ] -> Фото 2.JPG (злой) -> вылет fin.mp4
+  end_reject: {
+    img: '2.JPG',
     stamp: { text: 'ОТКАЗАЛ [ — ]', type: 'reject' },
-    speaker: 'Возьмух Максим Максимыч',
-    text: '«Отказать! Соберите ещё сорок восемь справок и приходите в следующем году! Вон!»',
-    singleCol: true,
-    choices: [
-      { label: 'Попробовать снова (к двери)', action: () => goToScene('door', true) }
+    preload: ['fin.mp4'],
+    hotspots: [
+      { label: 'Выйти из кабинета', x: 50, y: 82, action: () => triggerSpaceEnding('БОЛЬШЕ СЮДА НЕ ПРИЛЕТАЙТЕ') }
     ]
   }
 };
@@ -149,8 +152,30 @@ function preloadVideos(videoList) {
   });
 }
 
-function playTransitionVideo(videoSrc, onComplete, nextImg = null) {
-  panelEl.classList.add('hidden');
+function createHotspotElement({ label, x, y, left = false, tried = false, usedNow = false, onClick }) {
+  const el = document.createElement('div');
+  el.className = 'hotspot';
+  if (left) el.classList.add('label-left');
+  if (tried) el.classList.add('tried');
+  if (usedNow) el.classList.add('used-now');
+  el.style.left = `${x}%`;
+  el.style.top = `${y}%`;
+
+  const dot = document.createElement('div');
+  dot.className = 'hotspot-dot';
+
+  const txt = document.createElement('div');
+  txt.className = 'hotspot-label';
+  txt.textContent = label;
+
+  el.append(dot, txt);
+  el.addEventListener('click', onClick);
+  return el;
+}
+
+function playTransitionVideo(videoSrc, onComplete, nextImg = null, holdLastFrame = false) {
+  hotspotsEl.classList.add('hidden');
+  stampEl.classList.remove('show', 'reject');
   if (musicEnabled) bgMusic.volume = 0.03;
 
   videoEl.src = DIR + videoSrc;
@@ -158,8 +183,15 @@ function playTransitionVideo(videoSrc, onComplete, nextImg = null) {
 
   const finishVideo = () => {
     skipBtn.style.display = 'none';
-    videoEl.classList.remove('active');
     if (musicEnabled) bgMusic.volume = 0.22;
+
+    if (holdLastFrame) {
+      videoEl.pause();
+      onComplete();
+      return;
+    }
+
+    videoEl.classList.remove('active');
     setTimeout(() => {
       videoEl.pause();
       videoEl.removeAttribute('src');
@@ -188,32 +220,36 @@ function goToScene(sceneKey, useCurtain = false) {
   if (!scene) return;
 
   foodHudEl.style.display = 'none';
+  spaceEndingEl.classList.remove('show');
   stampEl.classList.remove('show', 'reject');
 
   const applyScene = () => {
+    videoEl.classList.remove('active');
+    videoEl.pause();
+    videoEl.removeAttribute('src');
+
     imgEl.src = DIR + scene.img;
-    speakerEl.textContent = scene.speaker;
-    textEl.textContent = scene.text;
+    hotspotsEl.innerHTML = '';
 
-    gridEl.className = scene.singleCol ? 'single-col' : '';
-    gridEl.innerHTML = '';
-
-    scene.choices.forEach(choice => {
-      const btn = document.createElement('button');
-      btn.className = 'choice-btn';
-      btn.textContent = choice.label;
-      btn.onclick = () => {
-        if (choice.action) choice.action();
-        else if (choice.video) {
-          const nextSceneObj = SCENES[choice.next];
-          playTransitionVideo(
-            choice.video,
-            () => goToScene(choice.next, choice.fade),
-            nextSceneObj ? nextSceneObj.img : null
-          );
+    scene.hotspots.forEach(spot => {
+      const node = createHotspotElement({
+        label: spot.label,
+        x: spot.x,
+        y: spot.y,
+        left: spot.left,
+        onClick: () => {
+          if (spot.action) spot.action();
+          else if (spot.video) {
+            const nextObj = SCENES[spot.next];
+            playTransitionVideo(
+              spot.video,
+              () => goToScene(spot.next, false),
+              nextObj ? nextObj.img : null
+            );
+          }
         }
-      };
-      gridEl.appendChild(btn);
+      });
+      hotspotsEl.appendChild(node);
     });
 
     if (scene.stamp) {
@@ -223,11 +259,11 @@ function goToScene(sceneKey, useCurtain = false) {
     }
 
     if (scene.preload) preloadVideos(scene.preload);
-    panelEl.classList.remove('hidden');
+    hotspotsEl.classList.remove('hidden');
   };
 
   if (useCurtain) {
-    panelEl.classList.add('hidden');
+    hotspotsEl.classList.add('hidden');
     curtainEl.classList.add('dark');
     setTimeout(() => {
       applyScene();
@@ -238,64 +274,84 @@ function goToScene(sceneKey, useCurtain = false) {
   }
 }
 
+// Ветка «В морду!» -> fight.MP4 -> сразу вылет fin.mp4 без штампа
+function triggerFightEnding() {
+  preloadVideos(['fin.mp4']);
+  playTransitionVideo('fight.MP4', () => {
+    triggerSpaceEnding('ВЫ РЕШИЛИ ВОПРОС ПО-СВОЕМУ. БОЛЬШЕ НЕ ПРИЛЕТАЙТЕ!');
+  });
+}
+
+// Финальный вылет в космос (fin.mp4) + надпись на орбите
+function triggerSpaceEnding(finalText) {
+  foodHudEl.style.display = 'none';
+  stampEl.classList.remove('show', 'reject');
+
+  playTransitionVideo('fin.mp4', () => {
+    spaceTitleEl.textContent = finalText;
+    spaceEndingEl.classList.add('show');
+  }, null, true);
+}
+
+replayBtn.addEventListener('click', () => {
+  spaceEndingEl.classList.remove('show');
+  goToScene('door', true);
+});
+
+// Режим «ЕДА» (4 подачи, 8 светящихся точек на столе 5.JPG)
 function startFoodMode(initialMood = 50) {
   foodRound = 1;
   foodMood = initialMood;
   usedFoodsInRun.clear();
 
-  panelEl.classList.add('hidden');
+  hotspotsEl.classList.add('hidden');
   curtainEl.classList.add('dark');
 
   setTimeout(() => {
     imgEl.src = DIR + '5.JPG';
     foodHudEl.style.display = 'flex';
     preloadVideos(FOODS.map(f => f.video));
-    renderFoodTurn('«Ну, чем потчевать будете? У вас 4 подачи, чтобы меня умаслить!»');
+    renderFoodTurn();
     setTimeout(() => curtainEl.classList.remove('dark'), 80);
   }, 350);
 }
 
-function renderFoodTurn(customText) {
+function renderFoodTurn() {
   roundLabelEl.textContent = `Подача ${foodRound} / 4`;
   moodLabelEl.textContent = `Настрой: ${foodMood}%`;
   progressFillEl.style.width = `${Math.max(5, Math.min(100, foodMood))}%`;
 
-  speakerEl.textContent = 'Возьмух Максим Максимыч';
-  textEl.textContent = customText;
-
-  gridEl.className = '';
-  gridEl.innerHTML = '';
+  hotspotsEl.innerHTML = '';
 
   FOODS.forEach(food => {
-    const btn = document.createElement('button');
-    btn.className = 'choice-btn food-btn';
-    if (allTriedFoods.has(food.id)) btn.classList.add('tried');
+    const node = createHotspotElement({
+      label: food.label,
+      x: food.x,
+      y: food.y,
+      left: food.left,
+      tried: allTriedFoods.has(food.id),
+      usedNow: usedFoodsInRun.has(food.id),
+      onClick: () => {
+        usedFoodsInRun.add(food.id);
+        allTriedFoods.add(food.id);
+        localStorage.setItem('vozmukh_tried_foods', JSON.stringify([...allTriedFoods]));
+        updateCollectionBadge();
 
-    const alreadyUsed = usedFoodsInRun.has(food.id);
-    btn.textContent = alreadyUsed ? `✓ ${food.label}` : food.label;
-    if (alreadyUsed) btn.style.opacity = '0.5';
-
-    btn.onclick = () => {
-      usedFoodsInRun.add(food.id);
-      allTriedFoods.add(food.id);
-      localStorage.setItem('vozmukh_tried_foods', JSON.stringify([...allTriedFoods]));
-      updateCollectionBadge();
-
-      playTransitionVideo(food.video, () => {
-        foodMood = Math.max(0, Math.min(100, foodMood + food.delta));
-        if (foodMood <= 0) return goToScene('end_reject', false);
-        if (foodRound >= 4) {
-          return goToScene(foodMood >= 60 ? 'end_resolve' : 'end_reject', false);
-        }
-        foodRound++;
-        renderFoodTurn(food.reply);
-      }, '5.JPG');
-    };
-
-    gridEl.appendChild(btn);
+        playTransitionVideo(food.video, () => {
+          foodMood = Math.max(0, Math.min(100, foodMood + food.delta));
+          if (foodMood <= 0) return goToScene('end_reject', false);
+          if (foodRound >= 4) {
+            return goToScene(foodMood >= 60 ? 'end_resolve' : 'end_reject', false);
+          }
+          foodRound++;
+          renderFoodTurn();
+        }, '5.JPG');
+      }
+    });
+    hotspotsEl.appendChild(node);
   });
 
-  panelEl.classList.remove('hidden');
+  hotspotsEl.classList.remove('hidden');
 }
 
 preloadVideos(['start.mp4']);

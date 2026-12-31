@@ -181,8 +181,13 @@ function playTransitionVideo(videoSrc, onComplete, nextImg = null, holdLastFrame
   videoEl.src = DIR + videoSrc;
   videoEl.currentTime = 0;
 
-  const finishVideo = () => {
+    const finishVideo = () => {
     skipBtn.style.display = 'none';
+    if (musicEnabled) {
+      bgMusic.volume = 0.45;
+      bgMusic.play().catch(() => {});
+    }
+
     if (musicEnabled) bgMusic.volume = 0.22;
 
     if (holdLastFrame) {
